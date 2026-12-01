@@ -116,7 +116,7 @@ class SchemaTest {
     void the_constants_are_the_values_of_the_schema_enumerations() {
         assertEquals(List.of("text", "checkbox", "dropdown", "radio", "button"),
                 List.of(FieldType.TEXT, FieldType.CHECKBOX, FieldType.DROPDOWN, FieldType.RADIO, FieldType.BUTTON));
-        assertEquals(List.of("top", "bottom", "left", "right"), List.of(Pin.TOP, Pin.BOTTOM, Pin.LEFT, Pin.RIGHT));
+        assertEquals(List.of("top", "bottom", "inset"), List.of(Pin.TOP, Pin.BOTTOM, Pin.INSET));
         assertEquals(List.of("portrait", "landscape"), List.of(Orientation.PORTRAIT, Orientation.LANDSCAPE));
         assertEquals(List.of("each", "first", "last", "odd", "even"),
                 List.of(PageScope.EACH, PageScope.FIRST, PageScope.LAST, PageScope.ODD, PageScope.EVEN));

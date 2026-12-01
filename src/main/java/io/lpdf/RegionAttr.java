@@ -17,8 +17,8 @@ public final class RegionAttr extends Attributes {
     }
 
     /**
-     * Which edge the region sticks to. top and bottom work. left and right pass validation but are not implemented yet.
-     * inset places the region inside the columns, where top, height, col and colspan say.
+     * Which edge the region sticks to: top or bottom. inset places the region inside the columns, where top, height,
+     * col and colspan say.
      */
     public RegionAttr pin(String pin) {
         set("pin", pin);
@@ -34,11 +34,6 @@ public final class RegionAttr extends Attributes {
      */
     public RegionAttr page(String page) {
         set("page", page);
-        return this;
-    }
-
-    public RegionAttr w(String w) {
-        set("w", w);
         return this;
     }
 

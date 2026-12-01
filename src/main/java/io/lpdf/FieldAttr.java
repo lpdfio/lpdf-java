@@ -89,11 +89,6 @@ public final class FieldAttr extends Attributes {
         return this;
     }
 
-    public FieldAttr debug(boolean debug) {
-        set("debug", debug);
-        return this;
-    }
-
     /**
      * Puts the element, and everything in it, in an optional content group, which the viewer shows or hides. print:
      * printed, and not shown on screen. screen: shown on screen, and not printed. The element keeps its room either

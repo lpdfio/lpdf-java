@@ -44,21 +44,6 @@ public final class ImgAttr extends Attributes {
         return this;
     }
 
-    public ImgAttr font(String font) {
-        set("font", font);
-        return this;
-    }
-
-    public ImgAttr fontSize(String fontSize) {
-        set("font-size", fontSize);
-        return this;
-    }
-
-    public ImgAttr gap(String gap) {
-        set("gap", gap);
-        return this;
-    }
-
     public ImgAttr padding(String padding) {
         set("padding", padding);
         return this;
@@ -81,11 +66,6 @@ public final class ImgAttr extends Attributes {
 
     public ImgAttr paginate(String paginate) {
         set("paginate", paginate);
-        return this;
-    }
-
-    public ImgAttr debug(boolean debug) {
-        set("debug", debug);
         return this;
     }
 
