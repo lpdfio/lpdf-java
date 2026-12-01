@@ -4,8 +4,7 @@ package io.lpdf;
  * A run of pages with its own settings, which override the document's. Each section paginates on its own, and its pages
  * count on from the section before unless it sets page-start. A bookmark as its first child marks its first page. It
  * holds layers and at most one layout or one markdown, painted in the order they are written: layers before the layout
- * paint under it, and layers after it paint over it. A section with neither is one page. Its title is accepted but not
- * used: the outline takes its entries from bookmarks.
+ * paint under it, and layers after it paint over it. A section with neither is one page.
  */
 public final class SectionAttr extends Attributes {
     /** Attributes with none set. */
@@ -44,11 +43,6 @@ public final class SectionAttr extends Attributes {
      */
     public SectionAttr ruling(String ruling) {
         set("ruling", ruling);
-        return this;
-    }
-
-    public SectionAttr title(String title) {
-        set("title", title);
         return this;
     }
 
