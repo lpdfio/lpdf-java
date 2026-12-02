@@ -85,6 +85,42 @@ class StampTest {
         assertEquals("<stamp> needs image: set it with .image(…)", error.getMessage());
     }
 
+    @Test
+    void a_signed_pdf_is_an_engine_error_unless_allow_signed_is_set() {
+        var input = certifiedPdf();
+        var stamps = List.of(new StampAttr().image(png(10, 10)).page("1").anchor("center").width("50pt").height("50pt"));
+
+        var signed = assertThrows(EngineException.class, () -> engine.stamp(input, stamps));
+        var output = engine.stamp(input, stamps, new StampOptions().allowSigned(true));
+
+        assertEquals("the PDF is signed, and Acrobat shows a signature as invalid once a stamp has changed a page after "
+                + "signing: set the allow-signed option to stamp it anyway", signed.getMessage());
+        assertArrayEquals(input, Arrays.copyOf(output, input.length));
+        assertTrue(update(input, output).contains("/LpdfStamp0 Do"));
+    }
+
+    /**
+     * A PDF of one blank page that is certified: its catalog's {@code /Perms} holds a {@code /DocMDP} signature, so the
+     * engine counts it as signed.
+     */
+    private static byte[] certifiedPdf() {
+        var objects = List.of(
+                "<< /Type /Catalog /Pages 2 0 R /Perms << /DocMDP << /Type /Sig >> >> >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>");
+        var text = new StringBuilder("%PDF-1.7\n");
+        var offsets = new StringBuilder();
+        for (var i = 0; i < objects.size(); i++) {
+            offsets.append(String.format("%010d 00000 n \n", text.length()));
+            text.append(i + 1).append(" 0 obj\n").append(objects.get(i)).append("\nendobj\n");
+        }
+        var xref = text.length();
+        text.append("xref\n0 ").append(objects.size() + 1).append("\n0000000000 65535 f \n").append(offsets);
+        text.append("trailer\n<< /Size ").append(objects.size() + 1).append(" /Root 1 0 R >>\nstartxref\n").append(xref)
+                .append("\n%%EOF\n");
+        return text.toString().getBytes(StandardCharsets.US_ASCII);
+    }
+
     /** A PDF of {@code pages} pages, rendered by the engine. */
     private byte[] pdf(int pages) {
         var sections = IntStream.rangeClosed(1, pages)
