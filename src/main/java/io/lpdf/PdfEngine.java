@@ -174,27 +174,35 @@ public final class PdfEngine {
         return wasm.pdf(request("render_tree_pdf", Json.write(document), Sources.ofTree(document), options));
     }
 
+    /** Draws PNG images over the pages of an existing PDF: see {@link #stamp(byte[], List, StampOptions)}. */
+    public byte[] stamp(byte[] pdf, List<StampAttr> stamps) {
+        return stamp(pdf, stamps, new StampOptions());
+    }
+
     /**
      * Draws PNG images over the pages of an existing PDF, and returns the PDF with them, on the caller's thread. Nothing
      * is laid out: each image is drawn in its stamp's box, over the pages its <code>page</code> names.
      *
      * <p>The output is the input, byte for byte, with an incremental update after it, so an owner password and its
-     * permissions stay, and so does a digital signature, for the revision it signed. A PDF/A file stays PDF/A. Without
-     * a license key each stamped page gets the attribution line in its top-right corner. A stamp covers what is under
-     * it and doesn't remove it: the text under an image can still be selected and found, so a stamp is not a
-     * redaction.
+     * permissions stay. A signed file is an error unless {@link StampOptions#allowSigned} is set: the bytes its
+     * signature covers stay, but Acrobat shows the signature as invalid, since the stamp changes a page after signing.
+     * A PDF/A file stays PDF/A. Without a license key each stamped page gets the attribution line in its top-right
+     * corner. A stamp covers what is under it and doesn't remove it: the text under an image can still be selected and
+     * found, so a stamp is not a redaction.
      *
-     * @param pdf    the bytes of the PDF to stamp
-     * @param stamps the stamps, drawn in this order
+     * @param pdf     the bytes of the PDF to stamp
+     * @param stamps  the stamps, drawn in this order
+     * @param options what the stamp does beyond its defaults
      * @throws IllegalArgumentException when a stamp lacks its image, page, width or height
-     * @throws EngineException          when the input is not a PDF, needs a password to open, or doesn't have a page a
-     *                                  stamp names; an image is not a PNG or a stamp's options are wrong; or the stamp
-     *                                  runs past the timeout or needs more memory than the cap or the JVM's heap has,
-     *                                  or the engine crashes
+     * @throws EngineException          when the input is not a PDF, needs a password to open, is signed without
+     *                                  {@link StampOptions#allowSigned}, or doesn't have a page a stamp names; an image
+     *                                  is not a PNG or a stamp's options are wrong; or the stamp runs past the timeout
+     *                                  or needs more memory than the cap or the JVM's heap has, or the engine crashes
      */
-    public byte[] stamp(byte[] pdf, List<StampAttr> stamps) {
+    public byte[] stamp(byte[] pdf, List<StampAttr> stamps, StampOptions options) {
         Objects.requireNonNull(pdf, "pdf");
         Objects.requireNonNull(stamps, "stamps");
+        Objects.requireNonNull(options, "options");
         var images = new LinkedHashMap<String, Object>();
         var names = new IdentityHashMap<byte[], String>();
         var list = new ArrayList<Map<String, Object>>();
@@ -219,6 +227,7 @@ public final class PdfEngine {
         request.put("pdf", Base64.getEncoder().encodeToString(pdf));
         request.put("images", images);
         request.put("stamps", list);
+        request.put("options", options.values());
         return wasm.pdf(request);
     }
 
