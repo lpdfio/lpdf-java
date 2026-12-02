@@ -16,7 +16,7 @@ public final class ChartCategoryAttr extends Attributes {
 
     /**
      * The category's label, under its bars or its point, or beside the bars with direction="horizontal", or in the
-     * legend of a pie or a donut, before the slice's share.
+     * legend of a pie or a donut, before the slice's share. Refused in a sparkline, which writes no label.
      */
     public ChartCategoryAttr label(String label) {
         set("label", label);
@@ -25,7 +25,8 @@ public final class ChartCategoryAttr extends Attributes {
 
     /**
      * The color of the category's bar, in a bar chart of one series, where the series' color is the default, or of its
-     * slice in a pie or a donut, where the default is the next color of the palette.
+     * slice in a pie or a donut, where the default is the next color of the palette. Refused on any other kind, and in
+     * a bar chart of two series or more, whose bars take the colors of their series.
      */
     public ChartCategoryAttr color(String color) {
         set("color", color);

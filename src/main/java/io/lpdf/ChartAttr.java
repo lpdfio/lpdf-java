@@ -77,7 +77,10 @@ public final class ChartAttr extends Attributes {
         return this;
     }
 
-    /** Written before every number of the chart, the steps and the value labels: $ writes $41,200. */
+    /**
+     * Written before every number of the chart, the steps and the value labels: $ writes $41,200. Bars, lines and areas
+     * only: refused on any other kind.
+     */
     public ChartAttr prefix(String prefix) {
         set("prefix", prefix);
         return this;
@@ -85,7 +88,7 @@ public final class ChartAttr extends Attributes {
 
     /**
      * Written after every number of the chart: % writes 12%, and " ms" writes 12 ms. With values in thousands,
-     * suffix="k" writes $412k.
+     * suffix="k" writes $412k. Bars, lines and areas only: refused on any other kind.
      */
     public ChartAttr suffix(String suffix) {
         set("suffix", suffix);
@@ -95,7 +98,7 @@ public final class ChartAttr extends Attributes {
     /**
      * The decimals of the value labels, 0 to 6, and of the shares in the legend of a pie or a donut, which are whole
      * percents unless it says otherwise. Left out, a value is written with the decimals it has. The steps of the axis
-     * take the decimals their size needs.
+     * take the decimals their size needs. Refused on a sparkline, which writes no number.
      */
     public ChartAttr decimals(int decimals) {
         set("decimals", decimals);
@@ -105,7 +108,7 @@ public final class ChartAttr extends Attributes {
     /**
      * A number the value axis reaches down to at least, which takes it below zero: min="-50". It only widens the axis:
      * a value below it still fits. On a line, whose axis fits its values, min="0" brings the axis down to zero. A
-     * sparkline reaches it too, though it draws no axis.
+     * sparkline reaches it too, though it draws no axis. Refused on a pie or a donut, which has no axis.
      */
     public ChartAttr min(double min) {
         set("min", min);
@@ -115,6 +118,7 @@ public final class ChartAttr extends Attributes {
     /**
      * A number the value axis reaches at least: max="100" for percentages, or the same max on charts meant to be
      * compared side by side, such as the sparklines of a table. It only widens the axis: a value above it still fits.
+     * Refused on a pie or a donut, which has no axis.
      */
     public ChartAttr max(double max) {
         set("max", max);
@@ -123,14 +127,18 @@ public final class ChartAttr extends Attributes {
 
     /**
      * The character between the groups of three digits of a number, or empty for none. Default ,: with decimal-mark=","
-     * and thousands-mark=".", 1234.5 is written 1.234,5; with a space, 1 234,5.
+     * and thousands-mark=".", 1234.5 is written 1.234,5; with a space, 1 234,5. Bars, lines and areas only: refused on
+     * any other kind, as a share of a pie or a donut is 100 at most.
      */
     public ChartAttr thousandsMark(String thousandsMark) {
         set("thousands-mark", thousandsMark);
         return this;
     }
 
-    /** The character before the decimals of a number. Default ., and it can't be the thousands-mark. */
+    /**
+     * The character before the decimals of a number. Default ., and on a bar, a line or an area chart it can't be the
+     * thousands-mark. Refused on a sparkline, which writes no number.
+     */
     public ChartAttr decimalMark(String decimalMark) {
         set("decimal-mark", decimalMark);
         return this;
@@ -138,14 +146,17 @@ public final class ChartAttr extends Attributes {
 
     /**
      * The space between the plot and the axis labels, and between them and the legend. Default s, from the space row of
-     * the tokens.
+     * the tokens. Refused on a sparkline, which has neither.
      */
     public ChartAttr gap(String gap) {
         set("gap", gap);
         return this;
     }
 
-    /** The space between the bars of one category, side by side. Default a tenth of a bar. */
+    /**
+     * The space between the bars of one category, side by side. Default a tenth of a bar. Bars only: refused on any
+     * other kind.
+     */
     public ChartAttr barGap(String barGap) {
         set("bar-gap", barGap);
         return this;
@@ -153,7 +164,7 @@ public final class ChartAttr extends Attributes {
 
     /**
      * The space between categories. Default a quarter of the room of a category. The bars take the room the two gaps
-     * leave.
+     * leave. Bars only: refused on any other kind.
      */
     public ChartAttr categoryGap(String categoryGap) {
         set("category-gap", categoryGap);
@@ -163,7 +174,7 @@ public final class ChartAttr extends Attributes {
     /**
      * Where the legend goes, which lists each series with its label and its color, or each slice of a pie or a donut
      * with its label, its color and its share of the whole, 22%: bottom, top, right, or none. Default bottom with two
-     * series or more, and none with one; right for a pie or a donut.
+     * series or more, and none with one; right for a pie or a donut. Refused on a sparkline, which has none.
      */
     public ChartAttr legend(String legend) {
         set("legend", legend);
@@ -173,7 +184,7 @@ public final class ChartAttr extends Attributes {
     /**
      * Writes each value at the end of its bar or over its point. A point lower than the points beside it has its value
      * under it, where its line doesn't run. The total of a stack goes at the end of the stack or over its top. Default
-     * false. A sparkline writes none.
+     * false. Bars, lines and areas only: refused on any other kind.
      */
     public ChartAttr valueLabels(boolean valueLabels) {
         set("value-labels", valueLabels);
@@ -183,7 +194,8 @@ public final class ChartAttr extends Attributes {
     /**
      * The width of every line of a line, an area or a sparkline chart, a length such as 2pt: 1.5pt by default, and 1pt
      * for a sparkline. 0 draws no line, so an area is its fill alone. Every line takes the same width: which line is
-     * the current one and which the comparison is told by the series' color.
+     * the current one and which the comparison is told by the series' color. Lines, areas and sparklines only: refused
+     * on any other kind.
      */
     public ChartAttr strokeWidth(String strokeWidth) {
         set("stroke-width", strokeWidth);
@@ -209,11 +221,19 @@ public final class ChartAttr extends Attributes {
         return this;
     }
 
+    /**
+     * The font of the chart's text, its labels, steps and legend. Default the font of the text around it. Refused on a
+     * sparkline, which has no text.
+     */
     public ChartAttr font(String font) {
         set("font", font);
         return this;
     }
 
+    /**
+     * The size of the chart's text, a length or a name from the text-size row of the tokens. Default the size of the
+     * text around it. Refused on a sparkline, which has no text.
+     */
     public ChartAttr fontSize(String fontSize) {
         set("font-size", fontSize);
         return this;
