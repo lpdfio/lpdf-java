@@ -43,13 +43,13 @@ public final class DocumentOutput extends Attributes {
      * attachments in 2a, 2b or 2u. Level a, 2a or 3a, tags the file as pdfua does, with what each text, heading, table,
      * list, link and image is, but runs none of PDF/UA's checks: a level-a file may have no title and no lang, and an
      * img or a barcode without alt is decoration. Write pdfua="1" beside it for a file a screen reader can use, which
-     * asks for those too. In level a, a lang that is not a language tag is an error, and so is a character of Unicode's
-     * private use area, such as an icon font's symbols, since level a gives each such character words of its own, which
-     * the engine does not write. With 3a, 3b or 3u, an attachment named factur-x.xml, or xrechnung.xml for the
-     * XRECHNUNG profile, makes the file a Factur-X or ZUGFeRD e-invoice: the engine reads the profile from BT-24 of
-     * that XML and names the invoice in the file's metadata. The XML is attached as given, and its content is not
-     * checked: check it with the Factur-X package's XSD and Schematron or a checker such as the Mustang CLI. A file
-     * named so in a document without 3a, 3b or 3u is an error, and so are factur-x.xml and xrechnung.xml together.
+     * asks for those too. In level a, a character of Unicode's private use area, such as an icon font's symbols, is an
+     * error, since level a gives each such character words of its own, which the engine does not write. With 3a, 3b or
+     * 3u, an attachment named factur-x.xml, or xrechnung.xml for the XRECHNUNG profile, makes the file a Factur-X or
+     * ZUGFeRD e-invoice: the engine reads the profile from BT-24 of that XML and names the invoice in the file's
+     * metadata. The XML is attached as given, and its content is not checked: check it with the Factur-X package's XSD
+     * and Schematron or a checker such as the Mustang CLI. A file named so in a document without 3a, 3b or 3u is an
+     * error, and so are factur-x.xml and xrechnung.xml together.
      */
     public DocumentOutput pdfa(String pdfa) {
         set("pdfa", pdfa);
