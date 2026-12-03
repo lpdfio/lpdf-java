@@ -35,8 +35,9 @@ public final class DocumentMeta extends Attributes {
     }
 
     /**
-     * The language the document is written in, as a language tag such as en, en-US or de-CH, which a screen reader
-     * reads it in. A PDF/UA document needs it, and a PDF/A document of level a takes it only as a language tag.
+     * The language the document is written in, as a language tag such as en, en-US or de-CH. Every file carries it,
+     * tagged or not, and a read-aloud voice or a screen reader reads the text in it. A value that is not a language tag
+     * is an error. A PDF/UA document needs it.
      */
     public DocumentMeta lang(String lang) {
         set("lang", lang);
