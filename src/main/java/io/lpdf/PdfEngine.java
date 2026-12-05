@@ -326,8 +326,10 @@ public final class PdfEngine {
      * @param pages   the pages of each piece, 1 or more
      * @param options what the split does beyond its defaults
      * @throws IllegalArgumentException when the source lacks its name or its PDF
-     * @throws EngineException          when {@code pages} is less than 1 or makes more than 10,000 pieces, or the file
-     *                                  is refused as a split refuses it, naming the file
+     * @throws EngineException          when {@code pages} is less than 1 or makes more than 10,000 pieces; the file is
+     *                                  refused as a split refuses it, naming the file; or the split runs past the
+     *                                  timeout or needs more memory than the cap or the JVM's heap has, or the engine
+     *                                  crashes
      */
     public List<byte[]> splitEvery(PdfSource source, int pages, SplitOptions options) {
         return split(source, "every", pages, options);

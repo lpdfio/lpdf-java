@@ -1,8 +1,9 @@
 package io.lpdf;
 
 /**
- * Thrown when the engine refuses a document, a stamp or an invoice, saying what to change, a render, a stamp, a merge,
- * a split or the reading of an invoice runs past its timeout, its memory cap or the JVM's heap, or the engine crashes.
+ * Thrown when the engine refuses a document, a stamp, an invoice or the file of a merge or a split, saying what to
+ * change; a render, a stamp, a merge, a split or the reading of an invoice runs past its timeout, its memory cap or the
+ * JVM's heap; or the engine crashes.
  */
 public final class EngineException extends RuntimeException {
     private static final long serialVersionUID = 1L;
