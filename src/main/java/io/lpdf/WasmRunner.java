@@ -197,7 +197,7 @@ final class WasmRunner {
             instance.export("_start").apply();
         } catch (WasiExitException e) {
             if (e.exitCode() != 0) {
-                throw new EngineException(EngineException.CRASHED, new IllegalStateException(
+                throw new EngineException(EngineException.crashed(what), new IllegalStateException(
                         "the engine exited with " + e.exitCode() + ": " + stderr.toString(StandardCharsets.UTF_8)));
             }
         } catch (WasmInterruptedException e) {
@@ -205,7 +205,7 @@ final class WasmRunner {
         } catch (WasmEngineException | StackOverflowError e) {
             // A trap is a crash: a bug, or memory that ran out before the cap stopped the render. Each call has an
             // instance of its own, so the next one starts on a fresh engine.
-            throw new EngineException(EngineException.CRASHED, e);
+            throw new EngineException(EngineException.crashed(what), e);
         } catch (OutOfMemoryError e) {
             // The engine's memory is on the JVM's heap, in pages Endive allocates as it grows, so a heap with less room
             // than the cap runs out first. The instance is dropped here, and its memory with it.

@@ -159,6 +159,31 @@ class MemoryTest {
         assertInstanceOf(TrapException.class, error.getCause());
     }
 
+    @Test
+    void a_split_a_merge_and_a_stamp_that_crash_name_their_work_and_ask_for_their_pdfs() {
+        var engine = TimeoutTest.standIn("(module (func (export \"_start\") unreachable))", new EngineOptions());
+        var pdf = "%PDF-".getBytes(StandardCharsets.ISO_8859_1);
+        var source = new PdfSource().name("bad.pdf").pdf(pdf);
+        // The stand-in traps before it reads anything, so any bytes stand for the PNG.
+        var stamp = new StampAttr().image(new byte[] {(byte) 0x89}).page("1")
+                .x("0pt").y("0pt").width("1pt").height("1pt");
+
+        assertEquals(crashed("split", "the PDF"),
+                assertThrows(EngineException.class, () -> engine.split(source, List.of("1"))).getMessage());
+        assertEquals(crashed("split", "the PDF"),
+                assertThrows(EngineException.class, () -> engine.splitEvery(source, 1)).getMessage());
+        assertEquals(crashed("merge", "the PDFs"),
+                assertThrows(EngineException.class, () -> engine.merge(List.of(source))).getMessage());
+        assertEquals(crashed("stamp", "the PDF"),
+                assertThrows(EngineException.class, () -> engine.stamp(pdf, List.of(stamp))).getMessage());
+    }
+
+    private static String crashed(String work, String files) {
+        return "The engine crashed during the " + work + ". This is a bug in Lpdf, or the " + work
+                + " ran out of memory before its cap stopped it: please report it with " + files
+                + " at https://github.com/lpdfio/lpdf/issues.";
+    }
+
     /**
      * A stand-in module whose memory can't grow, as when the JVM's heap is full: Endive keeps the engine's memory on the
      * heap, so a heap with less room than the cap runs out before the cap stops the render.
