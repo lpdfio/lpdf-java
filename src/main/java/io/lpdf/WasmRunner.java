@@ -82,6 +82,17 @@ final class WasmRunner {
         return Base64.getDecoder().decode(pdf);
     }
 
+    /** The PDFs of a split, one a piece in order: {@code request} with the clock and the cap added. */
+    List<byte[]> pdfs(Map<String, Object> request) {
+        // See now(): without it the engine cannot check the key's expiry at all.
+        request.put("now", now());
+        request.put("max_memory_mb", maxMemoryMb);
+        var answer = Json.readObject(run(Json.write(request), RENDER));
+        if (answer.containsKey("error")) throw new EngineException(String.valueOf(answer.get("error")));
+        if (!(answer.get("pdfs") instanceof List<?> pdfs)) throw new IllegalStateException("The engine's answer has no 'pdfs'.");
+        return pdfs.stream().map(piece -> Base64.getDecoder().decode((String) piece)).toList();
+    }
+
     /** The XML of a document tree, {@code json}. */
     String kitToXml(String json) {
         var answer = Json.readObject(run(Json.write(Map.of("method", "kit_to_xml", "input", json)), RENDER));
