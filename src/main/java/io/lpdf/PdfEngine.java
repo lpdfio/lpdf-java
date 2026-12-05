@@ -245,10 +245,11 @@ public final class PdfEngine {
      *
      * <p>Each source opens without a password. A file that needs one, a file whose owner password restricts printing or
      * copying (unless {@link MergeOptions#allowRestricted}), a signed file (unless {@link MergeOptions#allowSigned}), a
-     * form field that has a value and no stored appearance, which would print blank, and a file that can't be read are
-     * each an error that names the file. {@link MergeOptions#doubleSided} adds a blank side after a document with an odd
-     * number of pages. Without a license key each merged page gets the attribution line in its top-right corner, with no
-     * link.
+     * form field that has a value and no stored appearance, which would print blank, or a value in a form that asks a
+     * viewer to redraw its fields (NeedAppearances), which may print out of date, and a file that can't be read are
+     * each an error that names the file. {@link MergeOptions#doubleSided} adds a blank side after a document with an
+     * odd number of pages. Without a license key each merged page gets the attribution line in its top-right corner,
+     * with no link.
      *
      * @param sources the files to merge, in the order of the pages
      * @param options what the merge does beyond its defaults
