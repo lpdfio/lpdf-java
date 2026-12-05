@@ -34,6 +34,16 @@ final class WasmRunner {
     private static final String RENDER = "render";
     private static final String INVOICE_READ = "reading of the invoice";
 
+    /** What {@code request} runs, as its errors name it: a stamp, a merge or a split by its method, any other a render. */
+    private static String workOf(Map<String, Object> request) {
+        return switch (String.valueOf(request.get("method"))) {
+            case "stamp" -> "stamp";
+            case "merge" -> "merge";
+            case "split" -> "split";
+            default -> RENDER;
+        };
+    }
+
     private final Supplier<Instance.Builder> module;
     private final int timeout;
     private final int maxMemoryMb;
@@ -76,10 +86,21 @@ final class WasmRunner {
         // See now(): without it the engine cannot check the key's expiry at all.
         request.put("now", now());
         request.put("max_memory_mb", maxMemoryMb);
-        var answer = Json.readObject(run(Json.write(request), RENDER));
+        var answer = Json.readObject(run(Json.write(request), workOf(request)));
         if (answer.containsKey("error")) throw new EngineException(String.valueOf(answer.get("error")));
         if (!(answer.get("pdf") instanceof String pdf)) throw new IllegalStateException("The engine's answer has no 'pdf'.");
         return Base64.getDecoder().decode(pdf);
+    }
+
+    /** The PDFs of a split, one a piece in order: {@code request} with the clock and the cap added. */
+    List<byte[]> pdfs(Map<String, Object> request) {
+        // See now(): without it the engine cannot check the key's expiry at all.
+        request.put("now", now());
+        request.put("max_memory_mb", maxMemoryMb);
+        var answer = Json.readObject(run(Json.write(request), workOf(request)));
+        if (answer.containsKey("error")) throw new EngineException(String.valueOf(answer.get("error")));
+        if (!(answer.get("pdfs") instanceof List<?> pdfs)) throw new IllegalStateException("The engine's answer has no 'pdfs'.");
+        return pdfs.stream().map(piece -> Base64.getDecoder().decode((String) piece)).toList();
     }
 
     /** The XML of a document tree, {@code json}. */
@@ -133,7 +154,8 @@ final class WasmRunner {
     /**
      * The engine's answer to {@code request}, on the caller's thread. Past the timeout, a timer interrupts the thread,
      * which stops the module within about a millisecond, and the next call on any engine runs as usual. The errors of
-     * the runner name the call as {@code what}: {@link #RENDER} or {@link #INVOICE_READ}.
+     * the runner name the call as {@code what}: {@link #RENDER}, a stamp, a merge or a split ({@link #workOf}), or
+     * {@link #INVOICE_READ}.
      */
     private String run(String request, String what) {
         if (timeout == 0) {
@@ -175,7 +197,7 @@ final class WasmRunner {
             instance.export("_start").apply();
         } catch (WasiExitException e) {
             if (e.exitCode() != 0) {
-                throw new EngineException(EngineException.CRASHED, new IllegalStateException(
+                throw new EngineException(EngineException.crashed(what), new IllegalStateException(
                         "the engine exited with " + e.exitCode() + ": " + stderr.toString(StandardCharsets.UTF_8)));
             }
         } catch (WasmInterruptedException e) {
@@ -183,7 +205,7 @@ final class WasmRunner {
         } catch (WasmEngineException | StackOverflowError e) {
             // A trap is a crash: a bug, or memory that ran out before the cap stopped the render. Each call has an
             // instance of its own, so the next one starts on a fresh engine.
-            throw new EngineException(EngineException.CRASHED, e);
+            throw new EngineException(EngineException.crashed(what), e);
         } catch (OutOfMemoryError e) {
             // The engine's memory is on the JVM's heap, in pages Endive allocates as it grows, so a heap with less room
             // than the cap runs out first. The instance is dropped here, and its memory with it.

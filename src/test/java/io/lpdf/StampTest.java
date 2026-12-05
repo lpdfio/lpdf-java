@@ -103,7 +103,7 @@ class StampTest {
      * A PDF of one blank page that is certified: its catalog's {@code /Perms} holds a {@code /DocMDP} signature, so the
      * engine counts it as signed.
      */
-    private static byte[] certifiedPdf() {
+    static byte[] certifiedPdf() {
         var objects = List.of(
                 "<< /Type /Catalog /Pages 2 0 R /Perms << /DocMDP << /Type /Sig >> >> >>",
                 "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",

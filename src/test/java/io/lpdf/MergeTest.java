@@ -22,8 +22,8 @@ class MergeTest {
     @Test
     void a_merge_returns_one_pdf_with_the_pages_of_the_sources_in_order() {
         var output = engine.merge(List.of(
-                new MergeSource().name("a.pdf").pdf(pdf(2)),
-                new MergeSource().name("b.pdf").pdf(pdf(1))));
+                new PdfSource().name("a.pdf").pdf(pdf(2)),
+                new PdfSource().name("b.pdf").pdf(pdf(1))));
 
         assertTrue(latin1(output).startsWith("%PDF-"));
         assertEquals(3, pageCount(output));
@@ -34,9 +34,9 @@ class MergeTest {
         var odd = pdf(1);
         var even = pdf(2);
         var sources = List.of(
-                new MergeSource().name("odd.pdf").pdf(odd),
-                new MergeSource().name("even.pdf").pdf(even),
-                new MergeSource().name("odd-again.pdf").pdf(odd));
+                new PdfSource().name("odd.pdf").pdf(odd),
+                new PdfSource().name("even.pdf").pdf(even),
+                new PdfSource().name("odd-again.pdf").pdf(odd));
 
         assertEquals(4, pageCount(engine.merge(sources)));
         assertEquals(4, pageCount(engine.merge(sources, new MergeOptions())));
@@ -46,8 +46,8 @@ class MergeTest {
     @Test
     void a_file_that_is_not_a_pdf_is_an_engine_error_that_names_it() {
         var sources = List.of(
-                new MergeSource().name("a.pdf").pdf(pdf(1)),
-                new MergeSource().name("notes.txt").pdf("hello".getBytes(StandardCharsets.UTF_8)));
+                new PdfSource().name("a.pdf").pdf(pdf(1)),
+                new PdfSource().name("notes.txt").pdf("hello".getBytes(StandardCharsets.UTF_8)));
 
         var error = assertThrows(EngineException.class, () -> engine.merge(sources));
 
@@ -66,7 +66,7 @@ class MergeTest {
         var limited = restricted();
 
         var error = assertThrows(EngineException.class,
-                () -> engine.merge(List.of(new MergeSource().name("limited.pdf").pdf(limited))));
+                () -> engine.merge(List.of(new PdfSource().name("limited.pdf").pdf(limited))));
 
         assertEquals(
                 "limited.pdf: the owner restricts printing or copying: set the allow-restricted option to merge it anyway",
@@ -77,7 +77,7 @@ class MergeTest {
     void allow_restricted_merges_a_file_whose_owner_restricts_it_without_its_encryption() {
         var limited = restricted();
 
-        var output = engine.merge(List.of(new MergeSource().name("limited.pdf").pdf(limited)),
+        var output = engine.merge(List.of(new PdfSource().name("limited.pdf").pdf(limited)),
                 new MergeOptions().allowRestricted(true));
 
         assertEquals(1, pageCount(output));
@@ -86,14 +86,14 @@ class MergeTest {
 
     @Test
     void a_source_without_its_name_or_pdf_is_refused_before_the_engine() {
-        var nameless = List.of(new MergeSource().pdf(pdf(1)));
-        var empty = List.of(new MergeSource().name("a.pdf"));
+        var nameless = List.of(new PdfSource().pdf(pdf(1)));
+        var empty = List.of(new PdfSource().name("a.pdf"));
 
         var withoutName = assertThrows(IllegalArgumentException.class, () -> engine.merge(nameless));
         var withoutPdf = assertThrows(IllegalArgumentException.class, () -> engine.merge(empty));
 
-        assertEquals("<merge-source> needs name: set it with .name(…)", withoutName.getMessage());
-        assertEquals("<merge-source> needs pdf: set it with .pdf(…)", withoutPdf.getMessage());
+        assertEquals("<pdf-source> needs name: set it with .name(…)", withoutName.getMessage());
+        assertEquals("<pdf-source> needs pdf: set it with .pdf(…)", withoutPdf.getMessage());
     }
 
     /** A PDF of {@code pages} pages, rendered by the engine. */

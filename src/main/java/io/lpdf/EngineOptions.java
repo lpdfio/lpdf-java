@@ -25,7 +25,8 @@ public final class EngineOptions {
     /**
      * The seconds a render may run before it stops with an {@link EngineException} that names the limit: 5 when left
      * out, no limit at 0. The render runs on the caller's thread, which the engine interrupts at the deadline. A render
-     * stopped at its limit leaves the engine as it was, so the next render on it runs as usual.
+     * stopped at its limit leaves the engine as it was, so the next render on it runs as usual. A stamp, a merge and a
+     * split have the same limit, and their error names them: <code>The split timed out after 5 seconds.</code>
      *
      * @throws IllegalArgumentException when {@code seconds} is negative
      */
@@ -45,9 +46,9 @@ public final class EngineOptions {
     /**
      * The megabytes of memory a render may allocate, its data and the fonts, images and files sent with it included:
      * 1024 when left out, from 1 to 4096. A render that needs more stops with an {@link EngineException} that names
-     * the cap. The engine's memory is part of the JVM's heap, so a render that fills the heap before it reaches the cap
-     * stops with an {@link EngineException} too, which says to give the JVM more heap ({@code -Xmx}) or set a lower
-     * cap.
+     * the cap, and a stamp, a merge and a split have the same cap. The engine's memory is part of the JVM's heap, so a
+     * render that fills the heap before it reaches the cap stops with an {@link EngineException} too, which says to
+     * give the JVM more heap ({@code -Xmx}) or set a lower cap.
      *
      * @throws IllegalArgumentException when {@code megabytes} is below 1 or above 4096
      */

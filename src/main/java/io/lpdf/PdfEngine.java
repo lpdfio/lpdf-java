@@ -232,7 +232,7 @@ public final class PdfEngine {
     }
 
     /** Merges existing PDFs into one PDF made for printing: see {@link #merge(List, MergeOptions)}. */
-    public byte[] merge(List<MergeSource> sources) {
+    public byte[] merge(List<PdfSource> sources) {
         return merge(sources, new MergeOptions());
     }
 
@@ -245,10 +245,11 @@ public final class PdfEngine {
      *
      * <p>Each source opens without a password. A file that needs one, a file whose owner password restricts printing or
      * copying (unless {@link MergeOptions#allowRestricted}), a signed file (unless {@link MergeOptions#allowSigned}), a
-     * form field that has a value and no stored appearance, which would print blank, and a file that can't be read are
-     * each an error that names the file. {@link MergeOptions#doubleSided} adds a blank side after a document with an odd
-     * number of pages. Without a license key each merged page gets the attribution line in its top-right corner, with no
-     * link.
+     * form field that has a value and no stored appearance, which would print blank, or a value in a form that asks a
+     * viewer to redraw its fields (NeedAppearances), which may print out of date, and a file that can't be read are
+     * each an error that names the file. {@link MergeOptions#doubleSided} adds a blank side after a document with an
+     * odd number of pages. Without a license key each merged page gets the attribution line in its top-right corner,
+     * with no link.
      *
      * @param sources the files to merge, in the order of the pages
      * @param options what the merge does beyond its defaults
@@ -257,7 +258,7 @@ public final class PdfEngine {
      *                                  and why; or the merge runs past the timeout or needs more memory than the cap or
      *                                  the JVM's heap has, or the engine crashes
      */
-    public byte[] merge(List<MergeSource> sources, MergeOptions options) {
+    public byte[] merge(List<PdfSource> sources, MergeOptions options) {
         Objects.requireNonNull(sources, "sources");
         Objects.requireNonNull(options, "options");
         var files = new ArrayList<Map<String, Object>>();
@@ -274,6 +275,79 @@ public final class PdfEngine {
         request.put("sources", files);
         request.put("options", options.values());
         return wasm.pdf(request);
+    }
+
+    /** Splits an existing PDF into a PDF for each page scope: see {@link #split(PdfSource, List, SplitOptions)}. */
+    public List<byte[]> split(PdfSource source, List<String> pieces) {
+        return split(source, pieces, new SplitOptions());
+    }
+
+    /**
+     * Splits an existing PDF into a PDF for each page scope of {@code pieces}, and returns them in order, on the caller's
+     * thread. A scope is written as a stamp's page is: <code>3</code>, <code>2-4</code>, <code>1,3,5-last</code>,
+     * <code>last</code>, <code>odd</code>, <code>even</code> or <code>each</code>. A piece holds its scope's pages in the
+     * file's order, each once, and pieces may share pages.
+     *
+     * <p>Each piece is made as {@link #merge(List, MergeOptions)} makes its pages: each page drawn as it looked, with the
+     * annotations that print flattened, so forms, links and bookmarks are gone. A piece holds only what its pages use, so
+     * one page of a long file comes out small. The file is refused as a merge refuses one, and every error names it, and
+     * the piece and its scope when it is about one: <code>contract.pdf: piece 2 (4-9): the PDF has no page 9: it has 5
+     * pages</code>. A split makes 10,000 pieces at most. Without a license key each page of each piece gets the
+     * attribution line.
+     *
+     * @param source  the file to split
+     * @param pieces  the page scope of each piece, in the order of the pieces
+     * @param options what the split does beyond its defaults
+     * @throws IllegalArgumentException when the source lacks its name or its PDF
+     * @throws EngineException          when no piece is given, or more than 10,000; a scope can't be read or names a page
+     *                                  the file doesn't have, or none; the file is not a PDF or can't be split, saying
+     *                                  why; or the split runs past the timeout or needs more memory than the cap or the
+     *                                  JVM's heap has, or the engine crashes
+     */
+    public List<byte[]> split(PdfSource source, List<String> pieces, SplitOptions options) {
+        Objects.requireNonNull(pieces, "pieces");
+        for (int i = 0; i < pieces.size(); i++) {
+            if (pieces.get(i) == null) throw new NullPointerException("piece " + (i + 1) + " is null");
+        }
+        return split(source, "pieces", List.copyOf(pieces), options);
+    }
+
+    /** Splits an existing PDF into pieces of so many pages: see {@link #splitEvery(PdfSource, int, SplitOptions)}. */
+    public List<byte[]> splitEvery(PdfSource source, int pages) {
+        return splitEvery(source, pages, new SplitOptions());
+    }
+
+    /**
+     * Splits an existing PDF into pieces of {@code pages} pages each, the last one shorter when they don't divide, and
+     * returns them in order, on the caller's thread: <code>splitEvery(source, 1)</code> is a PDF for each page. It makes
+     * and refuses pieces as {@link #split(PdfSource, List, SplitOptions)} does.
+     *
+     * @param source  the file to split
+     * @param pages   the pages of each piece, 1 or more
+     * @param options what the split does beyond its defaults
+     * @throws IllegalArgumentException when the source lacks its name or its PDF
+     * @throws EngineException          when {@code pages} is less than 1 or makes more than 10,000 pieces; the file is
+     *                                  refused as a split refuses it, naming the file; or the split runs past the
+     *                                  timeout or needs more memory than the cap or the JVM's heap has, or the engine
+     *                                  crashes
+     */
+    public List<byte[]> splitEvery(PdfSource source, int pages, SplitOptions options) {
+        return split(source, "every", pages, options);
+    }
+
+    /** The engine's {@code split} of {@code source}, cut by {@code cut}: its {@code pieces} or its {@code every}. */
+    private List<byte[]> split(PdfSource source, String cut, Object value, SplitOptions options) {
+        Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(options, "options");
+        var file = new LinkedHashMap<>(source.values());
+        file.put("pdf", Base64.getEncoder().encodeToString((byte[]) file.get("pdf")));
+        var request = new LinkedHashMap<String, Object>();
+        request.put("method", "split");
+        request.put("key", licenseKey);
+        request.put("source", file);
+        request.put(cut, value);
+        request.put("options", options.values());
+        return wasm.pdfs(request);
     }
 
     // ── Requests ──────────────────────────────────────────────────────────────

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -59,6 +60,24 @@ class TimeoutTest {
         assertEquals("The render timed out after 1 second.", error.getMessage());
         assertTrue(seconds >= 1 && seconds < 1.5, "stopped after " + seconds + " s");
         assertFalse(Thread.currentThread().isInterrupted(), "the timeout's interrupt is left set on the thread");
+    }
+
+    @Test
+    void a_split_a_merge_and_a_stamp_past_the_timeout_throw_naming_the_work() {
+        var engine = standIn(SPIN_FOREVER, new EngineOptions().timeout(1));
+        var pdf = "%PDF-".getBytes(StandardCharsets.ISO_8859_1);
+        var source = new PdfSource().name("long.pdf").pdf(pdf);
+        // The stand-in reads nothing, so any bytes stand for the PNG.
+        var stamp = new StampAttr().image(new byte[] {(byte) 0x89}).page("1").x("0pt").y("0pt").width("1pt").height("1pt");
+
+        assertEquals("The split timed out after 1 second.",
+                assertThrows(EngineException.class, () -> engine.split(source, List.of("1"))).getMessage());
+        assertEquals("The split timed out after 1 second.",
+                assertThrows(EngineException.class, () -> engine.splitEvery(source, 1)).getMessage());
+        assertEquals("The merge timed out after 1 second.",
+                assertThrows(EngineException.class, () -> engine.merge(List.of(source))).getMessage());
+        assertEquals("The stamp timed out after 1 second.",
+                assertThrows(EngineException.class, () -> engine.stamp(pdf, List.of(stamp))).getMessage());
     }
 
     @Test
