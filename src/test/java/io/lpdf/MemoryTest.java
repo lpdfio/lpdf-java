@@ -173,6 +173,17 @@ class MemoryTest {
     }
 
     @Test
+    void a_heap_that_runs_out_during_a_split_names_the_split() {
+        var source = new PdfSource().name("long.pdf").pdf("%PDF-".getBytes(StandardCharsets.ISO_8859_1));
+
+        var error = assertThrows(EngineException.class, () -> fullHeapEngine().split(source, List.of("1")));
+
+        assertEquals("The JVM's heap ran out during the split, before its cap of 512 MB stopped it: give the JVM more "
+                + "heap (-Xmx) or set a lower maxMemoryMb.", error.getMessage());
+        assertInstanceOf(OutOfMemoryError.class, error.getCause());
+    }
+
+    @Test
     void a_heap_that_runs_out_during_the_reading_of_an_invoice_says_so() {
         var error = assertThrows(EngineException.class, () -> LCrossIndustryInvoice.generatePdf(
                 fullHeapEngine(), nestedXml(10), TimeoutTest.standInInvoice()));
