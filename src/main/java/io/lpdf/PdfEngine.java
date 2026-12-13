@@ -80,14 +80,7 @@ public final class PdfEngine {
      * <code>unknown_key</code> in a build that doesn't trust the key it was signed with.
      */
     public LicenseCheck checkLicenseKey(String key) {
-        var answer = wasm.checkLicense(Objects.requireNonNull(key, "key"));
-        return new LicenseCheck(
-                answer.get("status") instanceof String status ? status : "malformed",
-                answer.get("product") instanceof String product ? product : null,
-                answer.get("tier") instanceof String tier ? tier : null,
-                answer.get("expires") instanceof String expires ? expires : null,
-                answer.get("license") instanceof String license ? license : null,
-                answer.get("key") instanceof Number number ? Integer.valueOf(number.intValue()) : null);
+        return LicenseCheck.of(wasm.checkLicense(Objects.requireNonNull(key, "key")));
     }
 
     // ── Loading ───────────────────────────────────────────────────────────────
