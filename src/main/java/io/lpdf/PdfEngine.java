@@ -74,8 +74,8 @@ public final class PdfEngine {
     }
 
     /**
-     * What the engine makes of {@code key}: valid, expired, released after a paid key's term, for another product,
-     * and which license and key it is. It is the engine's own verdict, reached by the code a render runs, so
+     * What the engine makes of {@code key}: valid, expired, on a build released after its paid term, for another
+     * product, and which license and key it is. It is the engine's own verdict, reached by the code a render runs, so
      * {@link LicenseCheck#isLicensed()} means PDFs come out without the attribution line here. A key the portal
      * considers good still reads <code>unknown_key</code> in a build that doesn't trust the key it was signed with.
      */
