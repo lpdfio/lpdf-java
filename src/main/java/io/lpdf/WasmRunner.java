@@ -141,9 +141,10 @@ final class WasmRunner {
     }
 
     /**
-     * The clock the engine checks a key's expiry against. The engine is WebAssembly and has no clock of its own, so a
-     * request without it has its expiry check skipped, and an expired key would render without the attribution line.
-     * Sent on every call rather than only when there is a key: the engine ignores it without one.
+     * The clock the engine checks a Community key's expiry against; a paid key's term is compared with the engine's
+     * release date instead. The engine is WebAssembly and has no clock of its own, so a request without it has its
+     * expiry check skipped, and an expired key would render without the attribution line. Sent on every call rather
+     * than only when there is a key: the engine ignores it without one.
      */
     private static long now() {
         return Instant.now().getEpochSecond();
